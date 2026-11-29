@@ -15,7 +15,7 @@ public class DBConnection {
 
     private static final String URL = getEnv(
         "DB_URL",
-        "jdbc:mysql://localhost:4000/car_rental?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+        "mysql://4KuUfxLNaCagrXY.root:<PASSWORD>@gateway01.ap-southeast-1.prod.aws.tidbcloud.com:4000/car_rental"
     );
 
     private static final String USER =
