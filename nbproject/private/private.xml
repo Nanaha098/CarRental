@@ -6,6 +6,7 @@
             <file>file:/G:/Netbeans/CarRental/src/java/com/carrental/controller/MockPaymentServlet.java</file>
             <file>file:/G:/Netbeans/CarRental/src/java/com/carrental/model/Payment.java</file>
             <file>file:/G:/Netbeans/CarRental/src/java/com/carrental/dao/PaymentDAO.java</file>
+            <file>file:/G:/Netbeans/CarRental/src/java/com/carrental/util/DBConnection.java</file>
         </group>
     </open-files>
 </project-private>
