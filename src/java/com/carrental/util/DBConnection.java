@@ -14,7 +14,7 @@ public class DBConnection {
             String port = System.getenv("DB_PORT") != null ? System.getenv("DB_PORT") : "4000";
             String dbName = System.getenv("DB_NAME") != null ? System.getenv("DB_NAME") : "car_rental";
             String user = System.getenv("DB_USER") != null ? System.getenv("DB_USER") : "4KuUfxLNaCagrXY.root";
-            String pass = System.getenv("DB_PASSWORD") != null ? System.getenv("DB_PASSWORD") : "";
+            String pass = System.getenv("DB_PASSWORD") != null ? System.getenv("DB_PASSWORD") : "xSETzsNv3fhwjcBQ";
 
             // BẮT BUỘC có sslMode=REQUIRED và useSSL=true cho TiDB Cloud
             String url = "jdbc:mysql://" + host + ":" + port + "/" + dbName 
