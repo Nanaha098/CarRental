@@ -63,6 +63,26 @@
     </div>
 </footer>
 
+<!-- KHÔI PHỤC CHATBOT -->
+<button type="button" class="chatbot-toggle" onclick="toggleChatbot()" title="Trợ lý ảo hỗ trợ">
+    <i class="bi bi-chat-dots-fill"></i>
+</button>
+
+<div class="chatbot-box" id="chatbotBox">
+    <div class="chatbot-header">
+        <span><i class="bi bi-robot me-2"></i>Trợ lý ảo CarRental</span>
+        <button type="button" onclick="toggleChatbot()" aria-label="Đóng">&times;</button>
+    </div>
+    <div class="chatbot-messages" id="chatMessages">
+        <div class="message bot">Xin chào! Tôi là trợ lý ảo của hệ thống Cho thuê ô tô. Bạn cần hỗ trợ gì về giá thuê, thủ tục hay loại xe nào?</div>
+    </div>
+    <div class="chatbot-input">
+        <input type="text" id="chatInput" placeholder="Nhập câu hỏi của bạn...">
+        <button type="button" onclick="sendMessage()"><i class="bi bi-send-fill"></i></button>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="${pageContext.request.contextPath}/js/chatbot.js"></script>
 </body>
 </html>
