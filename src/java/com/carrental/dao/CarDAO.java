@@ -15,7 +15,7 @@ public class CarDAO {
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
-            
+
             while (rs.next()) {
                 list.add(mapCar(rs));
             }
@@ -31,7 +31,7 @@ public class CarDAO {
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
-            
+
             while (rs.next()) {
                 list.add(mapCar(rs));
             }
@@ -40,54 +40,88 @@ public class CarDAO {
         }
         return list;
     }
-    // 1. Đếm tổng số xe đang khả dụng (available) để tính tổng số trang
-public int countAvailableCars() {
-    String sql = "SELECT COUNT(*) FROM cars WHERE status = 'available'";
-    try (Connection conn = DBConnection.getConnection();
-         PreparedStatement ps = conn.prepareStatement(sql);
-         ResultSet rs = ps.executeQuery()) {
-        if (rs.next()) {
-            return rs.getInt(1);
-        }
-    } catch (Exception e) {
-        e.printStackTrace();
-    }
-    return 0;
-}
 
-// 2. Lấy danh sách xe phân trang (LIMIT ?, ?)
-public List<Car> getAvailableCarsByPage(int offset, int limit) {
-    List<Car> list = new ArrayList<>();
-    String sql = "SELECT * FROM cars WHERE status = 'available' ORDER BY id DESC LIMIT ?, ?";
-    try (Connection conn = DBConnection.getConnection();
-         PreparedStatement ps = conn.prepareStatement(sql)) {
-        ps.setInt(1, offset);
-        ps.setInt(2, limit);
-        try (ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                Car car = new Car();
-                car.setId(rs.getInt("id"));
-                car.setName(rs.getString("name"));
-                car.setBrand(rs.getString("brand"));
-                car.setType(rs.getString("type"));
-                car.setSeats(rs.getInt("seats"));
-                car.setPricePerDay(rs.getLong("price_per_day")); // Đổi thành BigDecimal/long nếu Model Car của bạn dùng kiểu khác
-                car.setDescription(rs.getString("description"));
-                car.setImage(rs.getString("image"));
-                car.setStatus(rs.getString("status"));
-                list.add(car);
-            }
+    // 1. Đếm tổng số xe khả dụng khớp từ khóa và loại xe (dùng cho phân trang)
+    public int countSearchCars(String keyword, String type) {
+        StringBuilder sql = new StringBuilder("SELECT COUNT(*) FROM cars WHERE status = 'available'");
+
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            sql.append(" AND (name LIKE ? OR brand LIKE ?)");
         }
-    } catch (Exception e) {
-        e.printStackTrace();
+        if (type != null && !type.trim().isEmpty() && !"all".equalsIgnoreCase(type.trim())) {
+            sql.append(" AND type = ?");
+        }
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+
+            int index = 1;
+            if (keyword != null && !keyword.trim().isEmpty()) {
+                String like = "%" + keyword.trim() + "%";
+                ps.setString(index++, like);
+                ps.setString(index++, like);
+            }
+            if (type != null && !type.trim().isEmpty() && !"all".equalsIgnoreCase(type.trim())) {
+                ps.setString(index, type.trim());
+            }
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return 0;
     }
-    return list;
-}
+
+    // 2. Lấy danh sách xe khả dụng theo từ khóa, loại xe và trang hiện tại (LIMIT)
+    public List<Car> searchCarsByPage(String keyword, String type, int offset, int limit) {
+        List<Car> list = new ArrayList<>();
+        StringBuilder sql = new StringBuilder("SELECT * FROM cars WHERE status = 'available'");
+
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            sql.append(" AND (name LIKE ? OR brand LIKE ?)");
+        }
+        if (type != null && !type.trim().isEmpty() && !"all".equalsIgnoreCase(type.trim())) {
+            sql.append(" AND type = ?");
+        }
+
+        sql.append(" ORDER BY id DESC LIMIT ?, ?");
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+
+            int index = 1;
+            if (keyword != null && !keyword.trim().isEmpty()) {
+                String like = "%" + keyword.trim() + "%";
+                ps.setString(index++, like);
+                ps.setString(index++, like);
+            }
+            if (type != null && !type.trim().isEmpty() && !"all".equalsIgnoreCase(type.trim())) {
+                ps.setString(index++, type.trim());
+            }
+
+            ps.setInt(index++, offset);
+            ps.setInt(index, limit);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapCar(rs));
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
     public Car getCarById(int id) {
         String sql = "SELECT * FROM cars WHERE id = ?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            
+
             ps.setInt(1, id);
             ResultSet rs = ps.executeQuery();
             if (rs.next()) {
@@ -102,7 +136,7 @@ public List<Car> getAvailableCarsByPage(int offset, int limit) {
     public List<Car> searchCars(String keyword, String type) {
         List<Car> list = new ArrayList<>();
         StringBuilder sql = new StringBuilder("SELECT * FROM cars WHERE status = 'available'");
-        
+
         if (keyword != null && !keyword.trim().isEmpty()) {
             sql.append(" AND (name LIKE ? OR brand LIKE ?)");
         }
@@ -113,7 +147,7 @@ public List<Car> getAvailableCarsByPage(int offset, int limit) {
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql.toString())) {
-            
+
             int index = 1;
             if (keyword != null && !keyword.trim().isEmpty()) {
                 String like = "%" + keyword.trim() + "%";
@@ -138,7 +172,7 @@ public List<Car> getAvailableCarsByPage(int offset, int limit) {
         String sql = "INSERT INTO cars (name, brand, type, seats, price_per_day, description, image, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            
+
             ps.setString(1, car.getName());
             ps.setString(2, car.getBrand());
             ps.setString(3, car.getType());
@@ -147,7 +181,7 @@ public List<Car> getAvailableCarsByPage(int offset, int limit) {
             ps.setString(6, car.getDescription());
             ps.setString(7, car.getImage() != null ? car.getImage() : "default-car.jpg");
             ps.setString(8, car.getStatus() != null ? car.getStatus() : "available");
-            
+
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             e.printStackTrace();
@@ -159,7 +193,7 @@ public List<Car> getAvailableCarsByPage(int offset, int limit) {
         String sql = "UPDATE cars SET name=?, brand=?, type=?, seats=?, price_per_day=?, description=?, image=?, status=? WHERE id=?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            
+
             ps.setString(1, car.getName());
             ps.setString(2, car.getBrand());
             ps.setString(3, car.getType());
@@ -169,7 +203,7 @@ public List<Car> getAvailableCarsByPage(int offset, int limit) {
             ps.setString(7, car.getImage());
             ps.setString(8, car.getStatus());
             ps.setInt(9, car.getId());
-            
+
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             e.printStackTrace();
@@ -181,7 +215,7 @@ public List<Car> getAvailableCarsByPage(int offset, int limit) {
         String sql = "DELETE FROM cars WHERE id = ?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            
+
             ps.setInt(1, id);
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
@@ -195,7 +229,7 @@ public List<Car> getAvailableCarsByPage(int offset, int limit) {
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
-            
+
             if (rs.next()) return rs.getInt(1);
         } catch (SQLException e) {
             e.printStackTrace();

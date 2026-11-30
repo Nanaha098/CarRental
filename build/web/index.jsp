@@ -38,7 +38,7 @@
             </div>
             <span class="search-icon"><i class="bi bi-search"></i></span>
         </div>
-        <form method="get" action="${pageContext.request.contextPath}/home#cars-list" class="row g-3 align-items-end">
+        <form method="get" action="${pageContext.request.contextPath}/home" class="row g-3 align-items-end">
             <div class="col-lg-6">
                 <label class="form-label">Tên xe hoặc thương hiệu</label>
                 <div class="input-icon">
