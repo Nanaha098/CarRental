@@ -1,6 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 
 <jsp:include page="includes/header.jsp">
     <jsp:param name="title" value="${car.name}" />
@@ -15,32 +16,48 @@
 
     <div class="row g-4 align-items-stretch">
         <div class="col-lg-7">
+            <c:set var="carFile" value="${empty car.image ? 'default-car.jpg' : car.image}"/>
+            <c:choose>
+                <c:when test="${fn:startsWith(carFile, 'http')}"><c:set var="carSrc" value="${carFile}"/></c:when>
+                <c:when test="${fn:startsWith(carFile, '/')}"><c:set var="carSrc" value="${carFile}"/></c:when>
+                <c:otherwise><c:set var="carSrc" value="${pageContext.request.contextPath}/images/cars/${carFile}"/></c:otherwise>
+            </c:choose>
             <div class="car-gallery">
                 <div class="car-gallery-main">
                     <img id="mainCarImage"
-                         src="${pageContext.request.contextPath}/images/cars/${car.image}"
+                         src="${carSrc}"
                          alt="${car.name}"
                          onerror="this.onerror=null;this.src='${pageContext.request.contextPath}/images/cars/default-car.jpg';">
                 </div>
                 <div class="car-gallery-thumbs" aria-label="Ảnh khác của xe">
                     <button type="button" class="car-thumb active"
                             onclick="changeCarImage(this)"
-                            data-image="${pageContext.request.contextPath}/images/cars/${car.image}"
+                            data-image="${carSrc}"
                             aria-label="Ảnh chính">
-                        <img src="${pageContext.request.contextPath}/images/cars/${car.image}" alt="${car.name} - ảnh chính">
+                        <img src="${carSrc}" alt="${car.name} - ảnh chính" loading="lazy"
+                             onerror="this.onerror=null;this.src='${pageContext.request.contextPath}/images/cars/default-car.jpg';">
                     </button>
                     <c:forEach var="carImg" items="${carImages}">
-                        <c:if test="${not empty carImg.imageUrl and carImg.imageUrl ne car.image}">
+                        <c:if test="${not empty carImg.imageUrl and carImg.imageUrl ne carFile}">
+                            <c:set var="imgFile" value="${carImg.imageUrl}"/>
+                            <c:choose>
+                                <c:when test="${fn:startsWith(imgFile, 'http')}"><c:set var="imgSrc" value="${imgFile}"/></c:when>
+                                <c:when test="${fn:startsWith(imgFile, '/')}"><c:set var="imgSrc" value="${imgFile}"/></c:when>
+                                <c:otherwise><c:set var="imgSrc" value="${pageContext.request.contextPath}/images/cars/${imgFile}"/></c:otherwise>
+                            </c:choose>
                             <button type="button" class="car-thumb"
                                     onclick="changeCarImage(this)"
-                                    data-image="${pageContext.request.contextPath}/images/cars/${carImg.imageUrl}"
+                                    data-image="${imgSrc}"
                                     aria-label="Xem ảnh xe">
-                                <img src="${pageContext.request.contextPath}/images/cars/${carImg.imageUrl}" alt="${car.name} - ảnh xe">
+                                <img src="${imgSrc}" alt="${car.name} - ảnh xe" loading="lazy"
+                                     onerror="this.onerror=null;this.src='${pageContext.request.contextPath}/images/cars/default-car.jpg';">
                             </button>
                         </c:if>
                     </c:forEach>
                 </div>
-                <p class="car-gallery-hint"><i class="bi bi-images me-1"></i> Chọn ảnh nhỏ để xem các góc khác của xe</p>
+                <c:if test="${not empty carImages}">
+                    <p class="car-gallery-hint"><i class="bi bi-images me-1"></i> Chọn ảnh nhỏ để xem các góc khác của xe</p>
+                </c:if>
             </div>
         </div>
 

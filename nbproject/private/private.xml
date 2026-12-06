@@ -5,13 +5,22 @@
         <group>
             <file>file:/G:/Netbeans/CarRental/web/admin/dashboard.jsp</file>
             <file>file:/G:/Netbeans/CarRental/web/success.jsp</file>
-            <file>file:/G:/Netbeans/CarRental/src/java/com/carrental/controller/AdminCarServlet.java</file>
             <file>file:/G:/Netbeans/CarRental/src/java/com/carrental/controller/RegisterServlet.java</file>
             <file>file:/G:/Netbeans/CarRental/src/java/com/carrental/dao/CarDAO.java</file>
             <file>file:/G:/Netbeans/CarRental/src/java/com/carrental/util/DBConnection.java</file>
             <file>file:/G:/Netbeans/CarRental/src/java/com/carrental/util/PasswordUtil.java</file>
             <file>file:/G:/Netbeans/CarRental/web/index.jsp</file>
             <file>file:/G:/Netbeans/CarRental/src/java/com/carrental/controller/HomeServlet.java</file>
+            <file>file:/G:/Netbeans/CarRental/src/java/com/carrental/controller/CartServlet.java</file>
+            <file>file:/G:/Netbeans/CarRental/src/java/com/carrental/dao/CartDAO.java</file>
+            <file>file:/G:/Netbeans/CarRental/src/java/com/carrental/model/CarImage.java</file>
+            <file>file:/G:/Netbeans/CarRental/src/java/com/carrental/controller/CarDetailServlet.java</file>
+            <file>file:/G:/Netbeans/CarRental/web/css/style.css</file>
+            <file>file:/G:/Netbeans/CarRental/web/car-detail.jsp</file>
+            <file>file:/G:/Netbeans/CarRental/src/java/com/carrental/model/Review.java</file>
+            <file>file:/G:/Netbeans/CarRental/src/java/com/carrental/dao/ReviewDAO.java</file>
+            <file>file:/G:/Netbeans/CarRental/src/java/com/carrental/controller/ReviewServlet.java</file>
+            <file>file:/G:/Netbeans/CarRental/src/java/com/carrental/dao/CarImageDAO.java</file>
         </group>
     </open-files>
 </project-private>

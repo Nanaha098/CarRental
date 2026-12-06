@@ -1,6 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 
 <jsp:include page="includes/admin-header.jsp">
     <jsp:param name="title" value="Quản lý xe"/>
@@ -19,6 +20,7 @@
         <thead class="table-light">
             <tr>
                 <th>ID</th>
+                <th>Ảnh</th>
                 <th>Tên xe</th>
                 <th>Hãng</th>
                 <th>Loại</th>
@@ -32,6 +34,16 @@
             <c:forEach var="car" items="${cars}">
                 <tr>
                     <td>${car.id}</td>
+                    <td>
+                        <c:set var="carFile" value="${empty car.image ? 'default-car.jpg' : car.image}"/>
+                        <c:choose>
+                            <c:when test="${fn:startsWith(carFile, 'http')}"><c:set var="carSrc" value="${carFile}"/></c:when>
+                            <c:when test="${fn:startsWith(carFile, '/')}"><c:set var="carSrc" value="${carFile}"/></c:when>
+                            <c:otherwise><c:set var="carSrc" value="${pageContext.request.contextPath}/images/cars/${carFile}"/></c:otherwise>
+                        </c:choose>
+                        <img src="${carSrc}" class="admin-car-thumb" alt="${car.name}" loading="lazy"
+                             onerror="this.onerror=null;this.src='${pageContext.request.contextPath}/images/cars/default-car.jpg';">
+                    </td>
                     <td>${car.name}</td>
                     <td>${car.brand}</td>
                     <td>${car.type}</td>
