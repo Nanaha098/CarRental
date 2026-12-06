@@ -2020,3 +2020,61 @@ body.admin-body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;backgrou
     padding: 0 14px;
     cursor: pointer;
 }
+
+/* ===== Car detail image gallery ===== */
+.car-gallery {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+}
+.car-gallery-main {
+    width: 100%;
+    height: 430px;
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--soft);
+}
+.car-gallery-main img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    transition: opacity .2s ease;
+}
+.car-gallery-thumbs {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 13px 1px 5px;
+}
+.car-thumb {
+    flex: 0 0 104px;
+    height: 76px;
+    padding: 3px;
+    border: 2px solid transparent;
+    border-radius: 11px;
+    background: #fff;
+    cursor: pointer;
+    overflow: hidden;
+}
+.car-thumb img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    border-radius: 7px;
+}
+.car-thumb:hover, .car-thumb.active {
+    border-color: var(--brand);
+}
+.car-gallery-hint {
+    color: var(--muted);
+    font-size: 11px;
+    margin: 5px 2px 0;
+}
+@media (max-width: 767.98px) {
+    .car-gallery-main { height: 270px; }
+    .car-thumb { flex-basis: 84px; height: 64px; }
+}

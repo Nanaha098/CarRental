@@ -20,6 +20,13 @@
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-label="Mở menu"><span class="navbar-toggler-icon"></span></button>
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                <li class="nav-item">
+    <a class="nav-link"
+       href="${pageContext.request.contextPath}/cart">
+        <i class="bi bi-cart3"></i>
+        Giỏ hàng
+    </a>
+</li>
                 <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/home">Trang chủ</a></li>
                 <c:choose>
                     <c:when test="${sessionScope.user != null}">

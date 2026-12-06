@@ -15,8 +15,32 @@
 
     <div class="row g-4 align-items-stretch">
         <div class="col-lg-7">
-            <div class="detail-image">
-                <img src="${pageContext.request.contextPath}/images/cars/${car.image}" alt="${car.name}">
+            <div class="car-gallery">
+                <div class="car-gallery-main">
+                    <img id="mainCarImage"
+                         src="${pageContext.request.contextPath}/images/cars/${car.image}"
+                         alt="${car.name}"
+                         onerror="this.onerror=null;this.src='${pageContext.request.contextPath}/images/cars/default-car.jpg';">
+                </div>
+                <div class="car-gallery-thumbs" aria-label="Ảnh khác của xe">
+                    <button type="button" class="car-thumb active"
+                            onclick="changeCarImage(this)"
+                            data-image="${pageContext.request.contextPath}/images/cars/${car.image}"
+                            aria-label="Ảnh chính">
+                        <img src="${pageContext.request.contextPath}/images/cars/${car.image}" alt="${car.name} - ảnh chính">
+                    </button>
+                    <c:forEach var="carImg" items="${carImages}">
+                        <c:if test="${not empty carImg.imageUrl and carImg.imageUrl ne car.image}">
+                            <button type="button" class="car-thumb"
+                                    onclick="changeCarImage(this)"
+                                    data-image="${pageContext.request.contextPath}/images/cars/${carImg.imageUrl}"
+                                    aria-label="Xem ảnh xe">
+                                <img src="${pageContext.request.contextPath}/images/cars/${carImg.imageUrl}" alt="${car.name} - ảnh xe">
+                            </button>
+                        </c:if>
+                    </c:forEach>
+                </div>
+                <p class="car-gallery-hint"><i class="bi bi-images me-1"></i> Chọn ảnh nhỏ để xem các góc khác của xe</p>
             </div>
         </div>
 
@@ -78,5 +102,18 @@
         </div>
     </div>
 </div>
+
+
+<script>
+    function changeCarImage(button) {
+        const mainImage = document.getElementById('mainCarImage');
+        if (!mainImage || !button) return;
+        mainImage.src = button.dataset.image;
+        document.querySelectorAll('.car-thumb').forEach(function (item) {
+            item.classList.remove('active');
+        });
+        button.classList.add('active');
+    }
+</script>
 
 <jsp:include page="includes/footer.jsp" />
