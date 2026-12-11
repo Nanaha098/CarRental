@@ -19,7 +19,7 @@
             <c:set var="carFile" value="${empty car.image ? 'default-car.jpg' : car.image}"/>
             <c:choose>
                 <c:when test="${fn:startsWith(carFile, 'http')}"><c:set var="carSrc" value="${carFile}"/></c:when>
-                <c:when test="${fn:startsWith(carFile, '/')}"><c:set var="carSrc" value="${carFile}"/></c:when>
+                <c:when test="${fn:startsWith(carFile, '/')}"><c:set var="carSrc" value="${pageContext.request.contextPath}${carFile}"/></c:when>
                 <c:otherwise><c:set var="carSrc" value="${pageContext.request.contextPath}/images/cars/${carFile}"/></c:otherwise>
             </c:choose>
             <div class="car-gallery">
@@ -42,7 +42,7 @@
                             <c:set var="imgFile" value="${carImg.imageUrl}"/>
                             <c:choose>
                                 <c:when test="${fn:startsWith(imgFile, 'http')}"><c:set var="imgSrc" value="${imgFile}"/></c:when>
-                                <c:when test="${fn:startsWith(imgFile, '/')}"><c:set var="imgSrc" value="${imgFile}"/></c:when>
+                                <c:when test="${fn:startsWith(imgFile, '/')}"><c:set var="imgSrc" value="${pageContext.request.contextPath}${imgFile}"/></c:when>
                                 <c:otherwise><c:set var="imgSrc" value="${pageContext.request.contextPath}/images/cars/${imgFile}"/></c:otherwise>
                             </c:choose>
                             <button type="button" class="car-thumb"

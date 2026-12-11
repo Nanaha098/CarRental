@@ -4,6 +4,8 @@
     uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt"
     uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="fn"
+    uri="http://java.sun.com/jsp/jstl/functions" %>
 
 <jsp:include page="includes/header.jsp">
     <jsp:param name="title" value="Giỏ hàng"/>
@@ -39,10 +41,21 @@
                     <div class="row align-items-center g-3">
 
                         <div class="col-md-3">
-                            <img
-                                src="${pageContext.request.contextPath}/images/cars/${item.car.image}"
-                                class="img-fluid rounded"
-                                alt="${item.car.name}">
+                            <c:set var="carFile" value="${empty item.car.image ? 'default-car.jpg' : item.car.image}"/>
+                            <c:choose>
+                                <c:when test="${fn:startsWith(carFile, 'http://') or fn:startsWith(carFile, 'https://')}">
+                                    <c:set var="carSrc" value="${carFile}"/>
+                                </c:when>
+                                <c:when test="${fn:startsWith(carFile, '/')}">
+                                    <c:set var="carSrc" value="${pageContext.request.contextPath}${carFile}"/>
+                                </c:when>
+                                <c:otherwise>
+                                    <c:set var="carSrc" value="${pageContext.request.contextPath}/images/cars/${carFile}"/>
+                                </c:otherwise>
+                            </c:choose>
+                            <img src="${carSrc}" class="img-fluid rounded" alt="${item.car.name}"
+                                 loading="lazy"
+                                 onerror="this.onerror=null;this.src='${pageContext.request.contextPath}/images/cars/default-car.jpg';">
                         </div>
 
                         <div class="col-md-6">

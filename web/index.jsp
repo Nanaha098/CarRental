@@ -97,7 +97,7 @@
                     <c:set var="carFile" value="${empty car.image ? 'default-car.jpg' : car.image}"/>
                     <c:choose>
                         <c:when test="${fn:startsWith(carFile, 'http')}"><c:set var="carSrc" value="${carFile}"/></c:when>
-                        <c:when test="${fn:startsWith(carFile, '/')}"><c:set var="carSrc" value="${carFile}"/></c:when>
+                        <c:when test="${fn:startsWith(carFile, '/')}"><c:set var="carSrc" value="${pageContext.request.contextPath}${carFile}"/></c:when>
                         <c:otherwise><c:set var="carSrc" value="${pageContext.request.contextPath}/images/cars/${carFile}"/></c:otherwise>
                     </c:choose>
                     <div class="col-md-6 col-xl-4">
