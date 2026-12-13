@@ -21,10 +21,19 @@ Có thể dùng `DB_URL` thay cho `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_SSL_MODE`
 
 - Trang chủ: `/home`
 - Chi tiết xe: `/car-detail?id=30017` (đổi ID nếu cần)
-- Giỏ hàng: `/cart` (cần đăng nhập)
+- Giỏ hàng: `/cart` (không bắt buộc đăng nhập; danh sách xe được lưu tạm trong HTTP session)
 - Kiểm tra ảnh: mở trực tiếp một URL như `/images/cars/c300.jpg`.
 
-Nếu `/cart` vẫn báo lỗi, kiểm tra Render Logs để xác nhận build mới đã chạy và kiểm tra `CarRental.war` có chứa `cart.jsp`. Nếu trang giỏ hiển thị nhưng không có dữ liệu, kiểm tra schema/bảng `cart_items` và quyền truy cập TiDB.
+Nếu `/cart` vẫn báo lỗi, kiểm tra Render Logs để xác nhận build mới đã chạy và kiểm tra `CarRental.war` có chứa `cart.jsp`.
+
+## Cách hoạt động của danh sách xe đã lưu
+
+- Tại trang chi tiết xe, nút **Lưu xe vào giỏ hàng** gửi `POST /cart` với `action=add` và `carId`.
+- `CartServlet` lưu các ID xe vào `HttpSession` dưới khóa `savedCarIds`; một xe chỉ xuất hiện một lần.
+- `/cart` nạp lại thông tin xe mới nhất từ bảng `cars`, cho phép xem chi tiết, chuyển sang quy trình đặt thuê trực tiếp hoặc xóa xe khỏi danh sách.
+- Danh sách này chỉ là danh sách lưu tạm: không tạo rental, không thanh toán và không sử dụng bảng `cart_items`.
+- Dữ liệu session sẽ mất khi session hết hạn (mặc định 30 phút không hoạt động), người dùng xóa cookie/session, hoặc instance Render khởi động lại/được deploy lại. Đây không phải danh sách lưu trữ lâu dài.
+- Đặt thuê trực tiếp vẫn sử dụng luồng `/rental` → `/checkout` → thanh toán như trước.
 
 ## Quan trọng khi push lên GitHub / Render
 

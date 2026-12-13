@@ -112,6 +112,14 @@
                     </a>
                 </c:if>
 
+                <form action="${pageContext.request.contextPath}/cart" method="post" class="mt-2">
+                    <input type="hidden" name="action" value="add">
+                    <input type="hidden" name="carId" value="${car.id}">
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        <i class="bi bi-bookmark-plus me-1"></i> Lưu xe vào giỏ hàng
+                    </button>
+                </form>
+
                 <a href="${pageContext.request.contextPath}/home" class="btn btn-light w-100 mt-2">
                     Quay lại danh sách xe
                 </a>

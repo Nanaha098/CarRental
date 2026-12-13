@@ -1,5 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -23,8 +24,11 @@
                 <li class="nav-item">
     <a class="nav-link"
        href="${pageContext.request.contextPath}/cart">
-        <i class="bi bi-cart3"></i>
+        <i class="bi bi-bookmark-heart"></i>
         Giỏ hàng
+        <c:if test="${not empty sessionScope.savedCarIds and fn:length(sessionScope.savedCarIds) gt 0}">
+            <span class="badge rounded-pill bg-primary ms-1">${fn:length(sessionScope.savedCarIds)}</span>
+        </c:if>
     </a>
 </li>
                 <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/home">Trang chủ</a></li>
