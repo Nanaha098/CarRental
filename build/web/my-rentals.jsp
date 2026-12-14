@@ -39,7 +39,7 @@
                                 <th>Ngày trả</th>
                                 <th>Tổng tiền</th>
                                 <th>Thanh toán</th>
-                                <th>Trạng thái</th>
+                                <th>Trạng thái đơn thuê</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -59,13 +59,16 @@
                                                 <span class="status-pill status-success">Đã thanh toán</span>
                                             </c:when>
                                             <c:when test="${r.status == 'pending'}">
-                                                <span class="status-pill status-pending">Chờ xác nhận</span>
+                                                <span class="status-pill status-pending">Chờ thanh toán</span>
                                             </c:when>
                                             <c:when test="${r.status == 'confirmed'}">
                                                 <span class="status-pill status-info">Đã xác nhận</span>
                                             </c:when>
                                             <c:when test="${r.status == 'completed'}">
                                                 <span class="status-pill status-complete">Hoàn thành</span>
+                                            </c:when>
+                                            <c:when test="${r.status == 'cancelled'}">
+                                                <span class="status-pill status-failed">Đã hủy</span>
                                             </c:when>
                                             <c:otherwise>
                                                 <span class="status-pill status-failed">${r.status}</span>

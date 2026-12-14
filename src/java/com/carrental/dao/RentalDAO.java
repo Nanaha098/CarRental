@@ -9,6 +9,58 @@ import java.util.List;
 
 public class RentalDAO {
 
+    /**
+     * Kiểm tra xe đã bị đặt trùng khoảng ngày hay chưa.
+     * Coi là trùng nếu tồn tại đơn thuê KHÔNG bị hủy (status != 'cancelled')
+     * và khoảng ngày giao nhau.
+     * Quy ước: end_date là ngày trả xe, xe có thể được đặt lại từ end_date trở đi
+     * (overlap: existing.start < newEnd AND existing.end > newStart).
+     */
+    public boolean isCarBooked(int carId, Date startDate, Date endDate) {
+        String sql = "SELECT COUNT(*) FROM rentals "
+                + "WHERE car_id = ? "
+                + "AND status <> 'cancelled' "
+                + "AND start_date < ? AND end_date > ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, carId);
+            ps.setDate(2, endDate);   // existing.start < newEnd
+            ps.setDate(3, startDate); // existing.end > newStart
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1) > 0;
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            // An toàn: lỗi DB thì coi như đã bị đặt để tránh double-book
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Kiểm tra trong cùng Connection (dùng trong transaction) + FOR UPDATE để chống race condition.
+     */
+    public boolean isCarBooked(Connection conn, int carId, Date startDate, Date endDate) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM rentals "
+                + "WHERE car_id = ? "
+                + "AND status <> 'cancelled' "
+                + "AND start_date < ? AND end_date > ? "
+                + "FOR UPDATE";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, carId);
+            ps.setDate(2, endDate);
+            ps.setDate(3, startDate);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1) > 0;
+                }
+            }
+        }
+        return false;
+    }
+
     public boolean createRental(Rental rental) {
         String sql = "INSERT INTO rentals (user_id, car_id, start_date, end_date, total_price, payment_method, status) VALUES (?, ?, ?, ?, ?, ?, ?)";
         try (Connection conn = DBConnection.getConnection();
@@ -98,7 +150,8 @@ public class RentalDAO {
     }
 
     public long getTotalRevenue() {
-        String sql = "SELECT COALESCE(SUM(total_price), 0) FROM rentals WHERE status IN ('paid', 'completed')";
+        // Doanh thu chỉ tính đơn thuê đã thanh toán / hoàn thành (trạng thái đơn thuê)
+        String sql = "SELECT COALESCE(SUM(total_price), 0) FROM rentals WHERE status IN ('paid', 'confirmed', 'completed')";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {

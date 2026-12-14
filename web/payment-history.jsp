@@ -38,7 +38,8 @@
                                 <th>Phương thức</th>
                                 <th>Số tiền</th>
                                 <th>Thời gian</th>
-                                <th>Trạng thái</th>
+                                <th>TT Thanh toán</th>
+                                <th>TT Đơn thuê</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -67,6 +68,28 @@
                                             </c:when>
                                             <c:otherwise>
                                                 <span class="status-pill status-pending">Chờ thanh toán</span>
+                                            </c:otherwise>
+                                        </c:choose>
+                                    </td>
+                                    <td>
+                                        <c:choose>
+                                            <c:when test="${p.rentalStatus == 'paid'}">
+                                                <span class="status-pill status-success">Đã thanh toán</span>
+                                            </c:when>
+                                            <c:when test="${p.rentalStatus == 'pending'}">
+                                                <span class="status-pill status-pending">Chờ thanh toán</span>
+                                            </c:when>
+                                            <c:when test="${p.rentalStatus == 'confirmed'}">
+                                                <span class="status-pill status-info">Đã xác nhận</span>
+                                            </c:when>
+                                            <c:when test="${p.rentalStatus == 'completed'}">
+                                                <span class="status-pill status-complete">Hoàn thành</span>
+                                            </c:when>
+                                            <c:when test="${p.rentalStatus == 'cancelled'}">
+                                                <span class="status-pill status-failed">Đã hủy</span>
+                                            </c:when>
+                                            <c:otherwise>
+                                                <span class="status-pill status-failed">${p.rentalStatus}</span>
                                             </c:otherwise>
                                         </c:choose>
                                     </td>

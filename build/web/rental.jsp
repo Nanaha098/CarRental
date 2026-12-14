@@ -1,6 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 
 <jsp:include page="includes/header.jsp">
     <jsp:param name="title" value="Đặt thuê xe" />
@@ -15,9 +16,16 @@
 
     <div class="row justify-content-center">
         <div class="col-xl-9">
+            <c:set var="carFile" value="${empty car.image ? 'default-car.jpg' : car.image}"/>
+            <c:choose>
+                <c:when test="${fn:startsWith(carFile, 'http')}"><c:set var="carSrc" value="${carFile}"/></c:when>
+                <c:when test="${fn:startsWith(carFile, '/')}"><c:set var="carSrc" value="${carFile}"/></c:when>
+                <c:otherwise><c:set var="carSrc" value="${pageContext.request.contextPath}/images/cars/${carFile}"/></c:otherwise>
+            </c:choose>
             <div class="booking-card">
                 <div class="booking-car">
-                    <img src="${pageContext.request.contextPath}/images/cars/${car.image}" alt="${car.name}">
+                    <img src="${carSrc}" alt="${car.name}"
+                         onerror="this.onerror=null;this.src='${pageContext.request.contextPath}/images/cars/default-car.jpg'">
                     <div>
                         <span class="section-kicker">BẠN ĐANG CHỌN</span>
                         <h3>${car.name}</h3>

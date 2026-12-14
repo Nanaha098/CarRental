@@ -1,5 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 
 <jsp:include page="includes/admin-header.jsp">
     <jsp:param name="title" value="${car != null ? 'Sửa xe' : 'Thêm xe'}"/>
@@ -14,6 +15,12 @@
             <c:if test="${car != null}">
                 <input type="hidden" name="id" value="${car.id}">
             </c:if>
+            <c:set var="carFile" value="${empty car.image ? 'default-car.jpg' : car.image}"/>
+            <c:choose>
+                <c:when test="${fn:startsWith(carFile, 'http')}"><c:set var="carSrc" value="${carFile}"/></c:when>
+                <c:when test="${fn:startsWith(carFile, '/')}"><c:set var="carSrc" value="${carFile}"/></c:when>
+                <c:otherwise><c:set var="carSrc" value="${pageContext.request.contextPath}/images/cars/${carFile}"/></c:otherwise>
+            </c:choose>
             
             <div class="row g-3">
                 <div class="col-md-6">
@@ -48,8 +55,9 @@
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Tên file ảnh (ví dụ: vios.jpg)</label>
-                    <input type="text" name="image" class="form-control"
+                    <input type="text" name="image" id="imageInput" class="form-control"
                            value="${car != null ? car.image : 'default-car.jpg'}">
+                    <div class="form-text">Đặt file ảnh vào thư mục <code>web/images/cars/</code> rồi nhập đúng tên file (có đuôi <code>.jpg</code>).</div>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Trạng thái</label>
@@ -59,6 +67,16 @@
                         <option value="maintenance" ${car != null && car.status == 'maintenance' ? 'selected' : ''}>Bảo trì</option>
                         <option value="hidden" ${car != null && car.status == 'hidden' ? 'selected' : ''}>Ẩn</option>
                     </select>
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Xem trước ảnh xe</label>
+                    <div>
+                        <img id="imagePreview" class="admin-car-thumb"
+                             style="width:190px;height:120px;"
+                             src="${carSrc}"
+                             alt="Xem trước ảnh"
+                             onerror="this.onerror=null;this.src='${pageContext.request.contextPath}/images/cars/default-car.jpg';">
+                    </div>
                 </div>
                 <div class="col-12">
                     <label class="form-label">Mô tả</label>
@@ -75,5 +93,28 @@
         </form>
     </div>
 </div>
+
+<script>
+    // Cập nhật xem trước ảnh khi gõ tên file ảnh
+    (function () {
+        var ctx = '${pageContext.request.contextPath}';
+        var input = document.getElementById('imageInput');
+        var preview = document.getElementById('imagePreview');
+        if (!input || !preview) return;
+        function refreshPreview() {
+            var v = (input.value || '').trim();
+            if (!v) v = 'default-car.jpg';
+            var src;
+            if (v.indexOf('http') === 0 || v.indexOf('/') === 0) {
+                src = v;
+            } else {
+                src = ctx + '/images/cars/' + v;
+            }
+            preview.src = src;
+        }
+        input.addEventListener('input', refreshPreview);
+        refreshPreview();
+    })();
+</script>
 
 <jsp:include page="includes/admin-footer.jsp"/>

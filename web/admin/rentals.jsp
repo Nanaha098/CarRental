@@ -20,7 +20,7 @@
                 <th>Ngày trả</th>
                 <th>Tổng tiền</th>
                 <th>Thanh toán</th>
-                <th>Trạng thái</th>
+                <th>Trạng thái đơn thuê</th>
                 <th>Thao tác</th>
             </tr>
         </thead>

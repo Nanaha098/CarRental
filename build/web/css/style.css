@@ -411,6 +411,20 @@ body {
     transform: scale(1.045);
 }
 
+/* Thu nhỏ ảnh xe trong trang quản trị */
+.admin-car-thumb {
+    width: 76px;
+    height: 50px;
+    object-fit: cover;
+    border-radius: 8px;
+    background: #eaf0f8;
+    border: 1px solid var(--line, #e3e9f2);
+}
+
+@media (max-width: 575.98px) {
+    .admin-car-thumb { width: 56px; height: 38px; }
+}
+
 .vehicle-type,
 .image-label {
     position: absolute;

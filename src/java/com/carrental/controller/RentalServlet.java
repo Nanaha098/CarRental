@@ -1,6 +1,7 @@
 package com.carrental.controller;
 
 import com.carrental.dao.CarDAO;
+import com.carrental.dao.RentalDAO;
 import com.carrental.model.Car;
 import com.carrental.model.User;
 
@@ -11,6 +12,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
+import java.sql.Date;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
@@ -18,6 +20,7 @@ import java.time.temporal.ChronoUnit;
 public class RentalServlet extends HttpServlet {
     
     private CarDAO carDAO = new CarDAO();
+    private RentalDAO rentalDAO = new RentalDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -72,8 +75,10 @@ public class RentalServlet extends HttpServlet {
             String endDateStr = request.getParameter("endDate");
 
             Car car = carDAO.getCarById(carId);
-            if (car == null) {
-                response.sendRedirect(request.getContextPath() + "/home");
+            if (car == null || !car.isAvailable()) {
+                request.setAttribute("error", "Xe không khả dụng!");
+                request.setAttribute("car", car);
+                request.getRequestDispatcher("rental.jsp").forward(request, response);
                 return;
             }
 
@@ -83,6 +88,26 @@ public class RentalServlet extends HttpServlet {
             long days = ChronoUnit.DAYS.between(startDate, endDate);
             if (days < 1) {
                 request.setAttribute("error", "Ngày trả phải sau ngày nhận ít nhất 1 ngày!");
+                request.setAttribute("car", car);
+                request.getRequestDispatcher("rental.jsp").forward(request, response);
+                return;
+            }
+
+            if (startDate.isBefore(LocalDate.now())) {
+                request.setAttribute("error", "Ngày nhận xe không được ở quá khứ!");
+                request.setAttribute("car", car);
+                request.getRequestDispatcher("rental.jsp").forward(request, response);
+                return;
+            }
+
+            // Chặn đặt trùng xe + trùng ngày
+            Date sqlStart = Date.valueOf(startDate);
+            Date sqlEnd = Date.valueOf(endDate);
+            if (rentalDAO.isCarBooked(carId, sqlStart, sqlEnd)) {
+                request.setAttribute("error",
+                        "Xe này đã được đặt trong khoảng thời gian bạn chọn. "
+                        + "Vui lòng chọn ngày khác hoặc chọn xe khác. "
+                        + "(Chỉ đặt được khi hết ngày đặt của đơn trước)");
                 request.setAttribute("car", car);
                 request.getRequestDispatcher("rental.jsp").forward(request, response);
                 return;
