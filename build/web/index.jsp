@@ -1,6 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <jsp:include page="includes/header.jsp"><jsp:param name="title" value="Thuê xe dễ dàng"/></jsp:include>
 
 <section class="hero-modern">
@@ -17,7 +18,8 @@
             </div>
             <div class="col-lg-6">
                 <div class="hero-visual">
-                    <img src="${pageContext.request.contextPath}/images/cars/vios.jpg" alt="Xe cho thuê CarRental">
+                    <img src="${pageContext.request.contextPath}/images/cars/vios.jpg" alt="Xe cho thuê CarRental"
+                         onerror="this.onerror=null;this.src='${pageContext.request.contextPath}/images/cars/default-car.jpg'">
                     <div class="hero-floating">
                         <span class="floating-icon"><i class="bi bi-shield-check"></i></span>
                         <span><strong>An tâm trên mọi hành trình</strong><small>Đặt xe đơn giản · Hỗ trợ tận tâm</small></span>
@@ -91,10 +93,18 @@
             </c:when>
             <c:otherwise>
                 <c:forEach var="car" items="${cars}">
+                    <%-- Chuẩn hóa nguồn ảnh: hỗ trợ tên file (vios.jpg), đường dẫn tuyệt đối (/images/...) và URL đầy đủ (https://...) --%>
+                    <c:set var="carFile" value="${empty car.image ? 'default-car.jpg' : car.image}"/>
+                    <c:choose>
+                        <c:when test="${fn:startsWith(carFile, 'http')}"><c:set var="carSrc" value="${carFile}"/></c:when>
+                        <c:when test="${fn:startsWith(carFile, '/')}"><c:set var="carSrc" value="${carFile}"/></c:when>
+                        <c:otherwise><c:set var="carSrc" value="${pageContext.request.contextPath}/images/cars/${carFile}"/></c:otherwise>
+                    </c:choose>
                     <div class="col-md-6 col-xl-4">
                         <article class="vehicle-card h-100">
                             <div class="vehicle-image">
-                                <img src="${pageContext.request.contextPath}/images/cars/${car.image}" alt="${car.name}" onerror="this.src='https://placehold.co/800x500/eaf1fb/46618a?text=CarRental'">
+                                <img src="${carSrc}" alt="${car.name}" loading="lazy"
+                                     onerror="this.onerror=null;this.src='${pageContext.request.contextPath}/images/cars/default-car.jpg'">
                                 <span class="vehicle-type">${car.type}</span>
                                 <span class="image-label"><i class="bi bi-patch-check-fill me-1"></i>Sẵn sàng</span>
                             </div>

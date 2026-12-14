@@ -19,7 +19,7 @@
             <c:set var="carFile" value="${empty car.image ? 'default-car.jpg' : car.image}"/>
             <c:choose>
                 <c:when test="${fn:startsWith(carFile, 'http')}"><c:set var="carSrc" value="${carFile}"/></c:when>
-                <c:when test="${fn:startsWith(carFile, '/')}"><c:set var="carSrc" value="${pageContext.request.contextPath}${carFile}"/></c:when>
+                <c:when test="${fn:startsWith(carFile, '/')}"><c:set var="carSrc" value="${carFile}"/></c:when>
                 <c:otherwise><c:set var="carSrc" value="${pageContext.request.contextPath}/images/cars/${carFile}"/></c:otherwise>
             </c:choose>
             <div class="car-gallery">
@@ -42,7 +42,7 @@
                             <c:set var="imgFile" value="${carImg.imageUrl}"/>
                             <c:choose>
                                 <c:when test="${fn:startsWith(imgFile, 'http')}"><c:set var="imgSrc" value="${imgFile}"/></c:when>
-                                <c:when test="${fn:startsWith(imgFile, '/')}"><c:set var="imgSrc" value="${pageContext.request.contextPath}${imgFile}"/></c:when>
+                                <c:when test="${fn:startsWith(imgFile, '/')}"><c:set var="imgSrc" value="${imgFile}"/></c:when>
                                 <c:otherwise><c:set var="imgSrc" value="${pageContext.request.contextPath}/images/cars/${imgFile}"/></c:otherwise>
                             </c:choose>
                             <button type="button" class="car-thumb"
@@ -111,14 +111,6 @@
                         Đặt thuê xe ngay <i class="bi bi-arrow-right ms-2"></i>
                     </a>
                 </c:if>
-
-                <form action="${pageContext.request.contextPath}/cart" method="post" class="mt-2">
-                    <input type="hidden" name="action" value="add">
-                    <input type="hidden" name="carId" value="${car.id}">
-                    <button type="submit" class="btn btn-outline-primary w-100">
-                        <i class="bi bi-bookmark-plus me-1"></i> Lưu xe vào giỏ hàng
-                    </button>
-                </form>
 
                 <a href="${pageContext.request.contextPath}/home" class="btn btn-light w-100 mt-2">
                     Quay lại danh sách xe

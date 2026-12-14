@@ -49,19 +49,38 @@
 
             <div class="alert alert-warning text-start small">
                 <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                Đây chỉ là giao dịch giả lập. Không nhập số thẻ, OTP hoặc mật khẩu thật.
+                Đây là ví thanh toán giả lập dành cho đồ án. Chỉ sử dụng tài khoản demo bên dưới,
+                không nhập thông tin ngân hàng, mật khẩu hoặc OTP thật.
+            </div>
+
+            <c:if test="${not empty error}">
+                <div class="alert alert-danger text-start" role="alert">${error}</div>
+            </c:if>
+
+            <div class="alert alert-info text-start small">
+                <b>Tài khoản demo để thử:</b><br>
+                Số điện thoại: <code>0900000001</code> · PIN: <code>123456</code><br>
+                Tài khoản dự phòng: <code>0900000002</code> · PIN: <code>654321</code>
             </div>
 
             <form method="post" action="${pageContext.request.contextPath}/mock-payment">
                 <input type="hidden" name="paymentId" value="${payment.id}">
-                <button class="btn btn-success btn-lg w-100 mb-2" name="result" value="success">
-                    <i class="bi bi-check-circle me-2"></i>Giả lập thanh toán thành công
-                </button>
-                <button class="btn btn-outline-danger w-100" name="result" value="failed">
-                    <i class="bi bi-x-circle me-2"></i>Giả lập thanh toán thất bại
+                <div class="mb-3 text-start">
+                    <label for="phone" class="form-label fw-semibold">Tài khoản ví (số điện thoại)</label>
+                    <input class="form-control form-control-lg" type="tel" id="phone" name="phone"
+                           inputmode="numeric" autocomplete="off" maxlength="20"
+                           placeholder="Nhập số điện thoại demo" required>
+                </div>
+                <div class="mb-3 text-start">
+                    <label for="pin" class="form-label fw-semibold">Mã PIN</label>
+                    <input class="form-control form-control-lg" type="password" id="pin" name="pin"
+                           inputmode="numeric" autocomplete="off" minlength="6" maxlength="6"
+                           placeholder="Nhập PIN 6 chữ số" required>
+                </div>
+                <button class="btn btn-success btn-lg w-100" type="submit">
+                    <i class="bi bi-lock-fill me-2"></i>Xác nhận thanh toán
                 </button>
             </form>
-
             <a class="gateway-back" href="${pageContext.request.contextPath}/payment-history">
                 Để thanh toán sau · Quay lại lịch sử
             </a>
