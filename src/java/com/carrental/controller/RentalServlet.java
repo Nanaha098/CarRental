@@ -18,17 +18,17 @@ import java.time.temporal.ChronoUnit;
 
 @WebServlet("/rental")
 public class RentalServlet extends HttpServlet {
-    
+
     private CarDAO carDAO = new CarDAO();
     private RentalDAO rentalDAO = new RentalDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        
+
         HttpSession session = request.getSession();
         User user = (User) session.getAttribute("user");
-        
+
         if (user == null) {
             response.sendRedirect(request.getContextPath() + "/login");
             return;
@@ -43,14 +43,21 @@ public class RentalServlet extends HttpServlet {
         try {
             int carId = Integer.parseInt(idStr);
             Car car = carDAO.getCarById(carId);
-            
-            if (car == null || !car.isAvailable()) {
+
+            if (car == null || !"available".equalsIgnoreCase(car.getStatus())) {
                 request.setAttribute("error", "Xe không khả dụng!");
                 response.sendRedirect(request.getContextPath() + "/home");
                 return;
             }
-            
+
+            int remaining = rentalDAO.getCurrentRemainingUnits(carId);
+            car.setAvailableCount(remaining);
+            if (remaining <= 0) {
+                request.setAttribute("error", "Loại xe này đã hết chỗ (tối đa " + Car.MAX_UNITS + " xe).");
+            }
+
             request.setAttribute("car", car);
+            request.setAttribute("maxUnits", Car.MAX_UNITS);
             request.getRequestDispatcher("rental.jsp").forward(request, response);
         } catch (NumberFormatException e) {
             response.sendRedirect(request.getContextPath() + "/home");
@@ -60,10 +67,10 @@ public class RentalServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        
+
         HttpSession session = request.getSession();
         User user = (User) session.getAttribute("user");
-        
+
         if (user == null) {
             response.sendRedirect(request.getContextPath() + "/login");
             return;
@@ -73,58 +80,74 @@ public class RentalServlet extends HttpServlet {
             int carId = Integer.parseInt(request.getParameter("carId"));
             String startDateStr = request.getParameter("startDate");
             String endDateStr = request.getParameter("endDate");
+            int quantity = 1;
+            try {
+                quantity = Integer.parseInt(request.getParameter("quantity"));
+            } catch (Exception ignored) {
+                quantity = 1;
+            }
+            if (quantity < 1) quantity = 1;
+            if (quantity > Car.MAX_UNITS) quantity = Car.MAX_UNITS;
 
             Car car = carDAO.getCarById(carId);
-            if (car == null || !car.isAvailable()) {
+            if (car == null || !"available".equalsIgnoreCase(car.getStatus())) {
                 request.setAttribute("error", "Xe không khả dụng!");
                 request.setAttribute("car", car);
+                request.setAttribute("maxUnits", Car.MAX_UNITS);
                 request.getRequestDispatcher("rental.jsp").forward(request, response);
                 return;
             }
 
             LocalDate startDate = LocalDate.parse(startDateStr);
             LocalDate endDate = LocalDate.parse(endDateStr);
-            
+
             long days = ChronoUnit.DAYS.between(startDate, endDate);
             if (days < 1) {
+                car.setAvailableCount(rentalDAO.getCurrentRemainingUnits(carId));
                 request.setAttribute("error", "Ngày trả phải sau ngày nhận ít nhất 1 ngày!");
                 request.setAttribute("car", car);
+                request.setAttribute("maxUnits", Car.MAX_UNITS);
                 request.getRequestDispatcher("rental.jsp").forward(request, response);
                 return;
             }
 
             if (startDate.isBefore(LocalDate.now())) {
+                car.setAvailableCount(rentalDAO.getCurrentRemainingUnits(carId));
                 request.setAttribute("error", "Ngày nhận xe không được ở quá khứ!");
                 request.setAttribute("car", car);
+                request.setAttribute("maxUnits", Car.MAX_UNITS);
                 request.getRequestDispatcher("rental.jsp").forward(request, response);
                 return;
             }
 
-            // Chặn đặt trùng xe + trùng ngày
             Date sqlStart = Date.valueOf(startDate);
             Date sqlEnd = Date.valueOf(endDate);
-            if (rentalDAO.isCarBooked(carId, sqlStart, sqlEnd)) {
+            int remaining = rentalDAO.getRemainingUnits(carId, sqlStart, sqlEnd);
+            car.setAvailableCount(remaining);
+
+            if (remaining < quantity) {
                 request.setAttribute("error",
-                        "Xe này đã được đặt trong khoảng thời gian bạn chọn. "
-                        + "Vui lòng chọn ngày khác hoặc chọn xe khác. "
-                        + "(Chỉ đặt được khi hết ngày đặt của đơn trước)");
+                        "Không đủ xe trong khoảng thời gian bạn chọn. "
+                        + "Còn lại " + remaining + "/" + Car.MAX_UNITS + " xe. "
+                        + "Vui lòng giảm số lượng hoặc chọn ngày khác.");
                 request.setAttribute("car", car);
+                request.setAttribute("maxUnits", Car.MAX_UNITS);
                 request.getRequestDispatcher("rental.jsp").forward(request, response);
                 return;
             }
 
-            long totalPrice = days * car.getPricePerDay();
+            long totalPrice = days * car.getPricePerDay() * quantity;
 
-            // Lưu tạm vào session để sang trang checkout
             session.setAttribute("rental_carId", carId);
             session.setAttribute("rental_startDate", startDateStr);
             session.setAttribute("rental_endDate", endDateStr);
             session.setAttribute("rental_totalPrice", totalPrice);
             session.setAttribute("rental_days", days);
             session.setAttribute("rental_car", car);
+            session.setAttribute("rental_quantity", quantity);
 
             response.sendRedirect(request.getContextPath() + "/checkout");
-            
+
         } catch (Exception e) {
             e.printStackTrace();
             response.sendRedirect(request.getContextPath() + "/home");

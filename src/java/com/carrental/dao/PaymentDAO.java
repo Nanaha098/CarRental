@@ -17,6 +17,14 @@ public class PaymentDAO {
      *   + Trạng thái thanh toán (payments.status): pending | success | failed
      */
     public int createRentalAndPayment(Rental rental) throws SQLException {
+        return createRentalAndPayment(rental, 1);
+    }
+
+    /**
+     * @param needUnits số chỗ còn cần giữ cho lần gọi này (thường = số xe còn lại trong batch)
+     */
+    public int createRentalAndPayment(Rental rental, int needUnits) throws SQLException {
+        if (needUnits < 1) needUnits = 1;
         String rentalSql = "INSERT INTO rentals(user_id,car_id,start_date,end_date,total_price,payment_method,status) VALUES(?,?,?,?,?,?,?)";
         String paymentSql = "INSERT INTO payments(rental_id,user_id,amount,payment_method,transaction_code,status) VALUES(?,?,?,?,?,'pending')";
 
@@ -25,13 +33,13 @@ public class PaymentDAO {
         try (Connection c = DBConnection.getConnection()) {
             c.setAutoCommit(false);
             try {
-                // 1. Khóa và kiểm tra xe đã được đặt trong khoảng ngày này chưa
-                if (rentalDAO.isCarBooked(c, rental.getCarId(), rental.getStartDate(), rental.getEndDate())) {
+                // 1. Khóa và kiểm tra còn đủ chỗ (tối đa Car.MAX_UNITS)
+                if (rentalDAO.isCarBooked(c, rental.getCarId(), rental.getStartDate(), rental.getEndDate(), needUnits)) {
                     c.rollback();
-                    throw new SQLException("CAR_ALREADY_BOOKED");
+                    throw new SQLException("NOT_ENOUGH_UNITS");
                 }
 
-                // 2. Tạo đơn thuê (trạng thái đơn thuê = pending = chờ thanh toán)
+                // 2. Tạo đơn thuê
                 int rentalId;
                 try (PreparedStatement ps = c.prepareStatement(rentalSql, Statement.RETURN_GENERATED_KEYS)) {
                     ps.setInt(1, rental.getUserId());
@@ -40,7 +48,7 @@ public class PaymentDAO {
                     ps.setDate(4, rental.getEndDate());
                     ps.setLong(5, rental.getTotalPrice());
                     ps.setString(6, rental.getPaymentMethod());
-                    ps.setString(7, "pending"); // trạng thái ĐƠN THUÊ
+                    ps.setString(7, "pending");
                     ps.executeUpdate();
                     try (ResultSet rs = ps.getGeneratedKeys()) {
                         if (!rs.next()) {
@@ -50,8 +58,7 @@ public class PaymentDAO {
                     }
                 }
 
-                // 3. Tạo giao dịch thanh toán (trạng thái THANH TOÁN = pending)
-                //    Mỗi đơn thuê chỉ có 1 payment; không tạo trùng.
+                // 3. Tạo giao dịch thanh toán
                 try (PreparedStatement ps = c.prepareStatement(paymentSql)) {
                     ps.setInt(1, rentalId);
                     ps.setInt(2, rental.getUserId());

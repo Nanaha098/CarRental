@@ -3,6 +3,9 @@ package com.carrental.model;
 import java.sql.Timestamp;
 
 public class Car {
+    /** Số lượng tối đa mỗi loại xe có thể cho thuê đồng thời. */
+    public static final int MAX_UNITS = 5;
+
     private int id;
     private String name;
     private String brand;
@@ -13,6 +16,8 @@ public class Car {
     private String image;
     private String status;
     private Timestamp createdAt;
+    /** Số xe còn trống (tính động, không lưu DB). */
+    private int availableCount = MAX_UNITS;
 
     public Car() {}
 
@@ -47,7 +52,14 @@ public class Car {
     public Timestamp getCreatedAt() { return createdAt; }
     public void setCreatedAt(Timestamp createdAt) { this.createdAt = createdAt; }
 
+    public int getAvailableCount() { return availableCount; }
+    public void setAvailableCount(int availableCount) { this.availableCount = availableCount; }
+
     public boolean isAvailable() {
-        return "available".equalsIgnoreCase(this.status);
+        return "available".equalsIgnoreCase(this.status) && availableCount > 0;
+    }
+
+    public boolean isSoldOut() {
+        return availableCount <= 0;
     }
 }

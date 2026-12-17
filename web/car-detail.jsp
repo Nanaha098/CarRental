@@ -91,7 +91,7 @@
                     <div>
                         <i class="bi bi-patch-check"></i>
                         <span>
-                            <b>${car.status == 'available' ? 'Đang sẵn sàng' : car.status}</b>
+                            <b>${car.availableCount > 0 and car.status == 'available' ? 'Đang sẵn sàng' : (car.availableCount <= 0 ? 'Đã hết' : car.status)}</b>
                             <small>Tình trạng</small>
                         </span>
                     </div>
@@ -106,10 +106,27 @@
 
                 <p class="detail-description">${car.description}</p>
 
-                <c:if test="${car.status == 'available'}">
+                <div class="mb-3">
+                    <c:choose>
+                        <c:when test="${car.availableCount <= 0}">
+                            <span class="badge bg-danger fs-6">Đã hết xe (0/5)</span>
+                        </c:when>
+                        <c:when test="${car.status == 'available'}">
+                            <span class="badge bg-success fs-6">Còn ${car.availableCount}/5 xe</span>
+                        </c:when>
+                        <c:otherwise>
+                            <span class="badge bg-secondary fs-6">${car.status}</span>
+                        </c:otherwise>
+                    </c:choose>
+                </div>
+
+                <c:if test="${car.status == 'available' and car.availableCount > 0}">
                     <a href="${pageContext.request.contextPath}/rental?carId=${car.id}" class="btn btn-brand btn-lg w-100">
                         Đặt thuê xe ngay <i class="bi bi-arrow-right ms-2"></i>
                     </a>
+                </c:if>
+                <c:if test="${car.availableCount <= 0}">
+                    <button class="btn btn-secondary btn-lg w-100" disabled>Đã hết xe</button>
                 </c:if>
 
                 <a href="${pageContext.request.contextPath}/home" class="btn btn-light w-100 mt-2">

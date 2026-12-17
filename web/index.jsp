@@ -78,6 +78,21 @@
             ${not empty totalCars ? totalCars : (empty cars ? 0 : cars.size())} lựa chọn
         </span>
     </div>
+    <c:if test="${soldOutCount > 0}">
+        <div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+            <span><i class="bi bi-exclamation-triangle me-2"></i>
+                ${soldOutCount} loại xe đã hết chỗ (tối đa 5 xe/loại đang được thuê).
+            </span>
+            <c:choose>
+                <c:when test="${showSoldOut}">
+                    <a class="btn btn-sm btn-outline-secondary" href="${pageContext.request.contextPath}/home">Ẩn xe hết chỗ</a>
+                </c:when>
+                <c:otherwise>
+                    <a class="btn btn-sm btn-outline-secondary" href="${pageContext.request.contextPath}/home?showSoldOut=1">Hiện xe hết chỗ</a>
+                </c:otherwise>
+            </c:choose>
+        </div>
+    </c:if>
 
     <div class="row g-4">
         <c:choose>
@@ -86,7 +101,12 @@
                     <div class="empty-state">
                         <i class="bi bi-car-front"></i>
                         <h5>Chưa tìm thấy chiếc xe phù hợp</h5>
-                        <p>Thử thay đổi từ khóa hoặc bộ lọc của bạn nhé.</p>
+                        <p>Thử thay đổi từ khóa hoặc bộ lọc của bạn nhé.
+                            <c:if test="${soldOutCount > 0 and not showSoldOut}">
+                                Có ${soldOutCount} loại xe đã hết chỗ.
+                                <a href="${pageContext.request.contextPath}/home?showSoldOut=1">Xem xe đã hết</a>
+                            </c:if>
+                        </p>
                         <a href="${pageContext.request.contextPath}/home" class="btn btn-outline-brand">Xem tất cả xe</a>
                     </div>
                 </div>
@@ -106,7 +126,14 @@
                                 <img src="${carSrc}" alt="${car.name}" loading="lazy"
                                      onerror="this.onerror=null;this.src='${pageContext.request.contextPath}/images/cars/default-car.jpg'">
                                 <span class="vehicle-type">${car.type}</span>
-                                <span class="image-label"><i class="bi bi-patch-check-fill me-1"></i>Sẵn sàng</span>
+                                <c:choose>
+                                    <c:when test="${car.availableCount <= 0}">
+                                        <span class="image-label" style="background:#dc3545;"><i class="bi bi-x-circle-fill me-1"></i>Đã hết</span>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <span class="image-label"><i class="bi bi-patch-check-fill me-1"></i>Còn ${car.availableCount}/5</span>
+                                    </c:otherwise>
+                                </c:choose>
                             </div>
                             <div class="vehicle-body">
                                 <div class="d-flex justify-content-between align-items-start gap-2">

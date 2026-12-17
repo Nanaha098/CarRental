@@ -2,6 +2,7 @@ package com.carrental.controller;
 
 import com.carrental.dao.CarDAO;
 import com.carrental.dao.CarImageDAO;
+import com.carrental.dao.RentalDAO;
 import com.carrental.model.Car;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -15,6 +16,7 @@ public class CarDetailServlet extends HttpServlet {
 
     private final CarDAO carDAO = new CarDAO();
     private final CarImageDAO carImageDAO = new CarImageDAO();
+    private final RentalDAO rentalDAO = new RentalDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -33,7 +35,11 @@ public class CarDetailServlet extends HttpServlet {
                 return;
             }
 
+            int remaining = rentalDAO.getCurrentRemainingUnits(id);
+            car.setAvailableCount(remaining);
+
             request.setAttribute("car", car);
+            request.setAttribute("maxUnits", Car.MAX_UNITS);
             request.setAttribute("carImages", carImageDAO.getImagesByCarId(id));
             request.getRequestDispatcher("/car-detail.jsp").forward(request, response);
         } catch (NumberFormatException e) {

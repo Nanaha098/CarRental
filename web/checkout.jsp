@@ -69,35 +69,61 @@
             <aside class="summary-card">
                 <h4 class="card-title-modern">Tóm tắt đơn thuê</h4>
 
-                <div class="summary-car">
-                    <div class="summary-car-icon">
-                        <i class="bi bi-car-front-fill"></i>
-                    </div>
-                    <div>
-                        <b>${sessionScope.rental_car.name}</b>
-                        <small>${sessionScope.rental_car.brand}</small>
-                    </div>
-                </div>
+                <c:choose>
+                    <c:when test="${sessionScope.checkout_mode == 'cart' || not empty cartItems}">
+                        <c:forEach var="item" items="${cartItems}">
+                            <div class="summary-car mb-2">
+                                <div class="summary-car-icon">
+                                    <i class="bi bi-car-front-fill"></i>
+                                </div>
+                                <div>
+                                    <b>${item.car.name}</b>
+                                    <small>${item.startDate} → ${item.endDate}</small>
+                                </div>
+                            </div>
+                        </c:forEach>
+                        <div class="summary-line">
+                            <span>Số xe</span>
+                            <b>${sessionScope.rental_quantity} xe</b>
+                        </div>
+                    </c:when>
+                    <c:otherwise>
+                        <div class="summary-car">
+                            <div class="summary-car-icon">
+                                <i class="bi bi-car-front-fill"></i>
+                            </div>
+                            <div>
+                                <b>${sessionScope.rental_car.name}</b>
+                                <small>${sessionScope.rental_car.brand}</small>
+                            </div>
+                        </div>
 
-                <div class="summary-line">
-                    <span>Ngày nhận</span>
-                    <b>${sessionScope.rental_startDate}</b>
-                </div>
+                        <div class="summary-line">
+                            <span>Ngày nhận</span>
+                            <b>${sessionScope.rental_startDate}</b>
+                        </div>
 
-                <div class="summary-line">
-                    <span>Ngày trả</span>
-                    <b>${sessionScope.rental_endDate}</b>
-                </div>
+                        <div class="summary-line">
+                            <span>Ngày trả</span>
+                            <b>${sessionScope.rental_endDate}</b>
+                        </div>
 
-                <div class="summary-line">
-                    <span>Thời gian thuê</span>
-                    <b>${sessionScope.rental_days} ngày</b>
-                </div>
+                        <div class="summary-line">
+                            <span>Thời gian thuê</span>
+                            <b>${sessionScope.rental_days} ngày</b>
+                        </div>
 
-                <div class="summary-line">
-                    <span>Đơn giá / ngày</span>
-                    <b><fmt:formatNumber value="${sessionScope.rental_car.pricePerDay}" />đ</b>
-                </div>
+                        <div class="summary-line">
+                            <span>Số lượng xe</span>
+                            <b>${sessionScope.rental_quantity != null ? sessionScope.rental_quantity : 1} xe</b>
+                        </div>
+
+                        <div class="summary-line">
+                            <span>Đơn giá / ngày / xe</span>
+                            <b><fmt:formatNumber value="${sessionScope.rental_car.pricePerDay}" />đ</b>
+                        </div>
+                    </c:otherwise>
+                </c:choose>
 
                 <div class="summary-total">
                     <span>Tổng thanh toán</span>

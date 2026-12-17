@@ -1,5 +1,6 @@
 package com.carrental.dao;
 
+import com.carrental.model.Car;
 import com.carrental.model.Rental;
 import com.carrental.util.DBConnection;
 
@@ -10,13 +11,10 @@ import java.util.List;
 public class RentalDAO {
 
     /**
-     * Kiểm tra xe đã bị đặt trùng khoảng ngày hay chưa.
-     * Coi là trùng nếu tồn tại đơn thuê KHÔNG bị hủy (status != 'cancelled')
-     * và khoảng ngày giao nhau.
-     * Quy ước: end_date là ngày trả xe, xe có thể được đặt lại từ end_date trở đi
-     * (overlap: existing.start < newEnd AND existing.end > newStart).
+     * Đếm số đơn thuê đang chiếm chỗ (không cancelled) giao nhau khoảng ngày.
+     * Mỗi loại xe tối đa Car.MAX_UNITS = 5 chỗ.
      */
-    public boolean isCarBooked(int carId, Date startDate, Date endDate) {
+    public int countActiveBookings(int carId, Date startDate, Date endDate) {
         String sql = "SELECT COUNT(*) FROM rentals "
                 + "WHERE car_id = ? "
                 + "AND status <> 'cancelled' "
@@ -24,25 +22,21 @@ public class RentalDAO {
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, carId);
-            ps.setDate(2, endDate);   // existing.start < newEnd
-            ps.setDate(3, startDate); // existing.end > newStart
+            ps.setDate(2, endDate);
+            ps.setDate(3, startDate);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
-                    return rs.getInt(1) > 0;
+                    return rs.getInt(1);
                 }
             }
         } catch (SQLException e) {
             e.printStackTrace();
-            // An toàn: lỗi DB thì coi như đã bị đặt để tránh double-book
-            return true;
+            return Car.MAX_UNITS; // an toàn: coi như hết chỗ
         }
-        return false;
+        return 0;
     }
 
-    /**
-     * Kiểm tra trong cùng Connection (dùng trong transaction) + FOR UPDATE để chống race condition.
-     */
-    public boolean isCarBooked(Connection conn, int carId, Date startDate, Date endDate) throws SQLException {
+    public int countActiveBookings(Connection conn, int carId, Date startDate, Date endDate) throws SQLException {
         String sql = "SELECT COUNT(*) FROM rentals "
                 + "WHERE car_id = ? "
                 + "AND status <> 'cancelled' "
@@ -54,11 +48,68 @@ public class RentalDAO {
             ps.setDate(3, startDate);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
-                    return rs.getInt(1) > 0;
+                    return rs.getInt(1);
                 }
             }
         }
-        return false;
+        return 0;
+    }
+
+    /** Số chỗ còn lại trong khoảng ngày (0..MAX_UNITS). */
+    public int getRemainingUnits(int carId, Date startDate, Date endDate) {
+        int used = countActiveBookings(carId, startDate, endDate);
+        int remaining = Car.MAX_UNITS - used;
+        return Math.max(0, remaining);
+    }
+
+    public int getRemainingUnits(Connection conn, int carId, Date startDate, Date endDate) throws SQLException {
+        int used = countActiveBookings(conn, carId, startDate, endDate);
+        return Math.max(0, Car.MAX_UNITS - used);
+    }
+
+    /**
+     * Số chỗ còn lại "hiện tại" (đơn đang chiếm tới tương lai: end_date > hôm nay).
+     * Dùng hiển thị trang chủ / chi tiết xe.
+     */
+    public int getCurrentRemainingUnits(int carId) {
+        String sql = "SELECT COUNT(*) FROM rentals "
+                + "WHERE car_id = ? "
+                + "AND status <> 'cancelled' "
+                + "AND end_date > CURDATE()";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, carId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return Math.max(0, Car.MAX_UNITS - rs.getInt(1));
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return Car.MAX_UNITS;
+    }
+
+    /**
+     * Xe "hết chỗ" nếu số đơn đang chiếm >= MAX_UNITS trong khoảng ngày.
+     * quantity: số xe muốn đặt thêm.
+     */
+    public boolean isCarBooked(int carId, Date startDate, Date endDate) {
+        return isCarBooked(carId, startDate, endDate, 1);
+    }
+
+    public boolean isCarBooked(int carId, Date startDate, Date endDate, int quantity) {
+        if (quantity < 1) quantity = 1;
+        return getRemainingUnits(carId, startDate, endDate) < quantity;
+    }
+
+    public boolean isCarBooked(Connection conn, int carId, Date startDate, Date endDate) throws SQLException {
+        return isCarBooked(conn, carId, startDate, endDate, 1);
+    }
+
+    public boolean isCarBooked(Connection conn, int carId, Date startDate, Date endDate, int quantity) throws SQLException {
+        if (quantity < 1) quantity = 1;
+        return getRemainingUnits(conn, carId, startDate, endDate) < quantity;
     }
 
     public boolean createRental(Rental rental) {
